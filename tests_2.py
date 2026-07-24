@@ -47,6 +47,21 @@ def test_success_create_folder(headers, temp_folder):
 
     assert response.status_code == 201
 
+    requests.delete(BASE_URL, headers=headers, params={'path': temp_folder, 'permanently': 'true'})
+
+
+def test_exists_created_folder(headers, create_and_cleanup_folder):
+    folder = create_and_cleanup_folder
+    response = requests.get(BASE_URL, headers=headers, params={'path' : f'disk:/{folder}'})
+
+    assert response.status_code == 200
+
+    assert response.json().get('name') == folder
+
+    assert response.json().get('type') == 'dir'
+
+    requests.delete(BASE_URL, headers=headers, params={'path': folder, 'permanently': 'true'})
+
 
 def test_create_existing_folder(headers, create_and_cleanup_folder):
     folder = create_and_cleanup_folder
